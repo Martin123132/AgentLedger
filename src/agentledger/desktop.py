@@ -471,8 +471,27 @@ class AgentLedgerDesktop:
             webbrowser.open(path.resolve().as_uri())
 
 
+def _run_demo_fixture() -> int:
+    """Verify the generated demo input without loading user-supplied code."""
+    readme = Path("README.md")
+    output = Path("demo-result.txt")
+    try:
+        if readme.is_symlink() or not readme.is_file() or readme.stat().st_size > 4096:
+            return 2
+        if not readme.read_text(encoding="utf-8").startswith("# AgentLedger demo repository\n"):
+            return 2
+        # Exclusive create: do not replace an existing file or follow a link.
+        with output.open("x", encoding="utf-8") as handle:
+            handle.write("AgentLedger demo verification passed\n")
+    except (OSError, UnicodeError):
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["--internal-demo-check"]:
+        return _run_demo_fixture()
     if args == ["--version"]:
         print(f"AgentLedger Desktop {public_version()}")
         return 0

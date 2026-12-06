@@ -14,6 +14,8 @@ python -m agentledger.desktop
 
 The installed Python package also exposes `agentledger-desktop`.
 
+The Safe demo creates a temporary Git repository. Install Git for Windows or make Git available on PATH before running it. The packaged demo does not require a separate Python installation.
+
 ## Build The Windows Package
 
 Use a temporary virtual environment on a drive with enough space, install the
