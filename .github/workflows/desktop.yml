@@ -77,4 +77,18 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" desktop-artifacts/* --repo "${{ github.repository }}" --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $files = @(Get-ChildItem -LiteralPath desktop-artifacts -File)
+          $release = gh release view "$env:RELEASE_TAG" --repo "${{ github.repository }}" --json assets
+          if ($LASTEXITCODE -ne 0) { throw "Unable to verify existing release assets." }
+          $existing = @(($release | ConvertFrom-Json).assets | ForEach-Object { $_.name })
+          $present = @($files | Where-Object { $_.Name -cin $existing })
+          if ($present.Count -eq $files.Count) {
+            Write-Host "Preserving pre-staged desktop release assets."
+          } elseif ($present.Count -ne 0) {
+            throw "Partial desktop asset set already present. Reconcile it without replacing previously tested files."
+          } else {
+            gh release upload "$env:RELEASE_TAG" desktop-artifacts/* --repo "${{ github.repository }}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
