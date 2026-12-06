@@ -1,3 +1,3 @@
 """AgentLedger: local-first evidence capture for AI coding-agent work."""
 
-__version__ = "0.1.33a0"
+__version__ = "0.1.34a0"

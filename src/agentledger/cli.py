@@ -5248,7 +5248,11 @@ def _handle_demo(args: argparse.Namespace) -> int:
             _print_demo_text(payload)
         return 2
 
-    task = [sys.executable, "-B", "-m", "unittest", "test_demo.py"]
+    # A frozen desktop executable is not a Python interpreter.
+    if getattr(sys, "frozen", False):
+        task = [sys.executable, "--internal-demo-check"]
+    else:
+        task = [sys.executable, "-B", "-m", "unittest", "test_demo.py"]
     capture_args = argparse.Namespace(
         repo=str(repo),
         config=None,

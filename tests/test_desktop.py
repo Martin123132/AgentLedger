@@ -124,3 +124,19 @@ def test_desktop_build_contract_is_checked() -> None:
     assert "AgentLedger-$releaseVersion-windows-x64-portable.zip" in build
     assert "DefaultDirName={localappdata}\\Programs\\AgentLedger" in installer
     assert "UninstallDisplayIcon={app}\\AgentLedger.exe" in installer
+
+
+
+def test_packaged_demo_check_is_bounded_and_never_replaces_output(tmp_path, monkeypatch):
+    from agentledger import desktop
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(desktop, "Tk", lambda: pytest.fail("helper must not open the GUI"))
+    assert desktop.main(["--internal-demo-check"]) == 2
+    (tmp_path / "README.md").write_text("# AgentLedger demo repository\n", encoding="utf-8")
+    assert desktop.main(["--internal-demo-check"]) == 0
+    result = tmp_path / "demo-result.txt"
+    assert result.read_text(encoding="utf-8") == "AgentLedger demo verification passed\n"
+    result.write_text("keep this", encoding="utf-8")
+    assert desktop.main(["--internal-demo-check"]) == 2
+    assert result.read_text(encoding="utf-8") == "keep this"
